@@ -105,6 +105,7 @@ def card_ownership(request: Request, card_id: int) -> Response:
             "ownerships": [
                 {
                     "count": ownership.count,
+                    "is_proxy": ownership.is_proxy,
                     **_localisation_summary(ownership.card_localisation),
                 }
                 for ownership in ownerships
@@ -113,6 +114,7 @@ def card_ownership(request: Request, card_id: int) -> Response:
                 {
                     "date": change.date,
                     "difference": change.difference,
+                    "is_proxy": change.is_proxy,
                     **_localisation_summary(change.card_localisation),
                 }
                 for change in changes
@@ -130,6 +132,7 @@ def change_card_ownership(request: Request) -> Response:
     try:
         count = int(request.data.get("count"))
         localisation_id = int(request.data.get("localisation"))
+        is_proxy = bool(request.data.get("isProxy"))
     except (TypeError, ValueError):
         return Response(
             {"detail": "count and localisation must be integers"},
@@ -142,7 +145,7 @@ def change_card_ownership(request: Request) -> Response:
 
     localisation = get_object_or_404(CardLocalisation, pk=localisation_id)
     with transaction.atomic():
-        changed = localisation.apply_user_change(count, request.user)
+        changed = localisation.apply_user_change(count, request.user, is_proxy)
     if not changed:
         # apply_user_change refuses to remove cards the user doesn't have
         return Response(

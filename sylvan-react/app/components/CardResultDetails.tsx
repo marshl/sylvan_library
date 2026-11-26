@@ -44,6 +44,7 @@ interface LocalisationSummary {
   keyrune_code: string;
   rarity: string;
   number: string | null;
+  is_proxy: boolean;
 }
 
 interface OwnershipPayload {
@@ -247,7 +248,7 @@ function LanguagesTab({ printingId }: { printingId: number }) {
 }
 
 function localisationLabel(l: LocalisationSummary): string {
-  return `${l.language} ${l.set_name} (${l.set_code}${l.number ? ` #${l.number}` : ''})`;
+  return `${l.language} (${l.set_code}${l.number ? ` #${l.number}` : ''})${l.is_proxy ? ` (proxy)` : ''}`;
 }
 
 function OwnershipTab({ cardId, version }: { cardId: number; version: number }) {
@@ -310,6 +311,7 @@ function AddCardsTab({
   const state = useApi<Localisation[]>(`/api/cards/printing/${printingId}/languages/`);
   const [count, setCount] = useState('');
   const [localisationId, setLocalisationId] = useState<number | null>(null);
+  const [isProxy, setIsProxy] = useState<boolean>(false);
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const countInput = useRef<HTMLInputElement>(null);
@@ -336,7 +338,7 @@ function AddCardsTab({
     try {
       await fetchJson('/api/cards/ownership-changes/', {
         method: 'POST',
-        body: { count: change, localisation: selectedId },
+        body: { count: change, localisation: selectedId, isProxy: isProxy },
       });
       setCount('');
       setMessage(`${change > 0 ? 'Added' : 'Removed'} ${Math.abs(change)}`);
@@ -378,6 +380,15 @@ function AddCardsTab({
                 </option>
               ))}
             </select>
+          </span>
+          <span className="text-input">
+            <label htmlFor={`is-proxy-${localisationId}`}>Proxy</label>
+            <input
+              id={`is-proxy-${localisationId}`}
+              type="checkbox"
+              checked={isProxy}
+              onChange={(e) => setIsProxy(Boolean(e.target.checked))}
+            />
           </span>
           <input type="submit" className="action-button" value="Submit" disabled={submitting} />
           {message && <span className="subtitle"> {message}</span>}

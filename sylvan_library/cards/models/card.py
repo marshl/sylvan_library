@@ -494,11 +494,14 @@ class CardLocalisation(models.Model):
     def __str__(self):
         return f"{self.language} {self.card_printing}"
 
-    def apply_user_change(self, change_count: int, user: get_user_model()) -> bool:
+    def apply_user_change(
+        self, change_count: int, user: get_user_model(), is_proxy: bool
+    ) -> bool:
         """
         Applies a change of the number of cards a user owns (can add or subtract cards)
         :param change_count: The number of cards that should be added/removed
         :param user: The user that the cards should be added/removed to
+        :param is_proxy: If the card is a proxy or a real version of the card
         :return: True if the change was successful, otherwise False
         """
         if user is None or change_count == 0:
@@ -506,7 +509,7 @@ class CardLocalisation(models.Model):
 
         try:
             existing_card = UserOwnedCard.objects.get(
-                card_localisation=self, owner=user
+                card_localisation=self, owner=user, is_proxy=is_proxy
             )
             if change_count < 0 and abs(change_count) >= existing_card.count:
                 # If the count is below 1 than there is no point thinking that the user "owns"
@@ -519,10 +522,13 @@ class CardLocalisation(models.Model):
                 existing_card.save()
         except UserOwnedCard.DoesNotExist:
             if change_count < 0:
-                # You can't subtract cards when you don' have any
+                # You can't subtract cards when you don't have any
                 return False
             new_ownership = UserOwnedCard(
-                count=change_count, owner=user, card_localisation=self
+                count=change_count,
+                owner=user,
+                card_localisation=self,
+                is_proxy=is_proxy,
             )
             new_ownership.clean()
             new_ownership.save()
@@ -532,6 +538,7 @@ class CardLocalisation(models.Model):
             owner=user,
             difference=change_count,
             date=datetime.datetime.now(),
+            is_proxy=is_proxy,
         )
         change.clean()
         change.save()
@@ -615,6 +622,7 @@ class UserOwnedCard(models.Model):
     """
 
     count = models.PositiveIntegerField()
+    is_proxy = models.BooleanField(default=False)
     card_localisation = models.ForeignKey(
         CardLocalisation, related_name="ownerships", on_delete=models.CASCADE
     )
@@ -627,10 +635,13 @@ class UserOwnedCard(models.Model):
         Meta information for the UserOwnedCard class
         """
 
-        unique_together = ("card_localisation", "owner")
+        unique_together = ("card_localisation", "owner", "is_proxy")
 
     def __str__(self):
-        return f"{self.owner} owns {self.count} of {self.card_localisation}"
+        result = f"{self.owner} owns {self.count} of {self.card_localisation}"
+        if self.is_proxy:
+            result = f"{result} (proxy)"
+        return result
 
 
 class UserCardChange(models.Model):
@@ -640,6 +651,7 @@ class UserCardChange(models.Model):
 
     date = models.DateTimeField()
     difference = models.IntegerField()
+    is_proxy = models.BooleanField(default=False)
 
     card_localisation = models.ForeignKey(
         CardLocalisation, related_name="user_changes", on_delete=models.CASCADE
@@ -649,4 +661,7 @@ class UserCardChange(models.Model):
     )
 
     def __str__(self):
-        return f"{self.date} {self.difference} {self.card_localisation}"
+        result = f"{self.date} {self.difference} {self.card_localisation}"
+        if self.is_proxy:
+            result = f"{result} (proxy)"
+        return result
