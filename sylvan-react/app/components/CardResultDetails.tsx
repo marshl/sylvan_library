@@ -282,7 +282,7 @@ function OwnershipTab({ cardId, version }: { cardId: number; version: number }) 
                 <b>You own: </b>
               </span>
               {data.ownerships.map((o) => (
-                <div key={o.localisation_id}>
+                <div key={`${o.localisation_id}-${o.is_proxy}`}>
                   <i
                     className={`set-icon ss ss-2x ss-${o.keyrune_code} ${
                       o.set_code === 'TSB' ? 'ss-timeshifted' : `ss-${o.rarity.toLowerCase()}`
