@@ -92,7 +92,7 @@ class CardOwnershipCountParam(CardSearchNumericalParameter):
             raise QueryValidationError("Can't search by ownership when not logged in")
 
         if self.operator == ":":
-            if self.value == "any":
+            if self.value in ("any", "real", "proxy"):
                 self.operator = ">="
                 self.number = 1
             elif self.value == "none":
@@ -115,8 +115,14 @@ class CardOwnershipCountParam(CardSearchNumericalParameter):
             outer_field = "card_id"
             row_field = "card_localisation__card_printing__card_id"
 
+        query = Q(owner=query_context.user) & Q(count__gt=0)
+        if self.value == "real":
+            query &= Q(is_proxy=False)
+        elif self.value == "proxy":
+            query &= Q(is_proxy=True)
+
         return count_query(
-            rows=UserOwnedCard.objects.filter(owner=query_context.user, count__gt=0),
+            rows=UserOwnedCard.objects.filter(query),
             row_field=row_field,
             outer_field=outer_field,
             total=Sum("count"),
