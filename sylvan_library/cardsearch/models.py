@@ -27,7 +27,6 @@ class CardPrintingSearchMetadata(models.Model):
     )
 
     is_new_art = models.BooleanField(default=False)
-    is_new_print = models.BooleanField(default=False)
 
 
 class CardFaceSearchMetadata(models.Model):

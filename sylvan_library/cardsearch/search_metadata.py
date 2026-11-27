@@ -177,11 +177,6 @@ def build_metadata_for_card_printing(card_printing: CardPrinting) -> bool:
         metadata = CardPrintingSearchMetadata(card_printing=card_printing)
         changed = True
 
-    is_new_print = is_printing_new(card_printing)
-    if metadata.is_new_print != is_new_print:
-        changed = True
-        metadata.is_new_print = is_new_print
-
     is_new_art = is_printing_new_art(card_printing)
     if metadata.is_new_art != is_new_art:
         changed = True
@@ -203,11 +198,3 @@ def is_printing_new_art(card_printing: CardPrinting) -> bool:
         return False
 
     return first_similar_art.set_id == card_printing.set_id
-
-
-def is_printing_new(card_printing: CardPrinting) -> bool:
-    first_printing = card_printing.card.printings.first()
-    if not first_printing:
-        return False
-
-    return first_printing.set_id == card_printing.set_id

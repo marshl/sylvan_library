@@ -8,6 +8,7 @@ from django.db.models import Q
 
 from sylvan_library.cardsearch.parameters.base_parameters import (
     CardSearchNumericalParameter,
+    ParameterArgs,
     QueryContext,
     CardSearchParameter,
     CardSearchBinaryParameter,
@@ -89,22 +90,29 @@ class CardHasWatermarkParam(CardSearchBinaryParameter):
 
 class CardIsReprintParam(CardSearchBinaryParameter):
     """
-    Parameter for whether a printing has been printed before
+    Parameter for whether a printing has been printed before (is:reprint), or is the
+    card's first printing (is:new)
     """
 
     @classmethod
-    def get_is_keywords(cls) -> str:
-        return "reprint"
+    def get_is_keywords(cls) -> List[str]:
+        return ["reprint", "new"]
 
     @classmethod
     def get_parameter_name(cls) -> str:
         return "reprint"
 
+    def __init__(self, param_args: ParameterArgs, negated: bool = False):
+        super().__init__(param_args, negated)
+        # A new printing is one that isn't a reprint
+        if param_args.value.lower() == "new":
+            self.negated = not self.negated
+
     def query(self, query_context: QueryContext) -> Q:
         return Q(is_reprint=True, _negated=self.negated)
 
     def get_pretty_str(self, query_context: QueryContext) -> str:
-        return "the cards " + ("aren't" if self.negated else "are") + " a reprint"
+        return "the cards " + ("aren't" if self.negated else "are") + " reprints"
 
 
 class CardHasColourIndicatorParam(CardSearchBinaryParameter):

@@ -309,27 +309,6 @@ class CardIsUniversesBeyondParam(CardSearchBinaryParameter):
         )
 
 
-class CardIsNewPrintParam(CardSearchBinaryParameter):
-    """
-    Parameter for whether a printing is the first printing of that card.
-    """
-
-    @classmethod
-    def get_is_keywords(cls) -> list[str]:
-        # is:reprint is handled by CardIsReprintParam
-        return ["new"]
-
-    @classmethod
-    def get_parameter_name(cls) -> str:
-        return "is new print"
-
-    def query(self, query_context: QueryContext) -> Q:
-        return Q(search_metadata__is_new_print=True, _negated=self.negated)
-
-    def get_pretty_str(self, query_context: QueryContext) -> str:
-        return "the cards " + ("aren't" if self.negated else "are") + " new printings"
-
-
 class CardIsNewArtParam(CardSearchParameter):
     """
     Parameter for whether a printing is the first printing with that art.

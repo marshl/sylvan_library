@@ -65,7 +65,6 @@ from sylvan_library.cardsearch.parameters.card_set_parameters import (
     CardDateParam,
     CardIsUniversesBeyondParam,
     CardIsNewArtParam,
-    CardIsNewPrintParam,
 )
 from sylvan_library.cardsearch.parameters.card_type_parameters import (
     CardGenericTypeParam,
@@ -107,7 +106,6 @@ SEARCH_PARAMETERS: List[Type[CardSearchParameter]] = [
     CardIsCommanderParam,
     CardIsHybridParam,
     CardIsNewArtParam,
-    CardIsNewPrintParam,
     CardIsPhyrexianParam,
     CardIsReprintParam,
     CardIsUniversesBeyondParam,

@@ -282,6 +282,21 @@ class SearchApiTestCase(TestCase):
         )
         self.assertEqual(self.result_names("not:reprint s:mh2"), ["Fire // Ice"])
 
+    def test_new_print(self) -> None:
+        self.assertEqual(
+            self.result_names("is:new s:lea"),
+            [
+                "Black Lotus",
+                "Forest",
+                "Goblin King",
+                "Lightning Bolt",
+                "Llanowar Elves",
+            ],
+        )
+        self.assertEqual(self.result_names("is:new s:m10"), [])
+        self.assertEqual(self.result_names("is:new s:mh2"), ["Fire // Ice"])
+        self.assertEqual(self.result_names("not:new s:mh2"), ["Forest"])
+
     def test_set_and_rarity_must_match_the_same_printing(self) -> None:
         """
         Goblin King is rare in LEA and uncommon in M10, so it's only rare in M10 if both
