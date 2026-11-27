@@ -235,6 +235,25 @@ class CardOwnershipTestCase(TestCase):
         self.localisation.apply_user_change(-10, self.user)
         self.assertFalse(self.localisation.ownerships.filter(owner=self.user).exists())
 
+    def test_proxy_kept_separate(self) -> None:
+        """
+        Tests that proxy and real copies of the same card are counted separately
+        """
+        self.localisation.apply_user_change(2, self.user)
+        self.localisation.apply_user_change(3, self.user, is_proxy=True)
+        real = self.localisation.ownerships.get(owner=self.user, is_proxy=False)
+        proxy = self.localisation.ownerships.get(owner=self.user, is_proxy=True)
+        self.assertEqual(real.count, 2)
+        self.assertEqual(proxy.count, 3)
+
+        # Removing proxies leaves the real copies alone
+        self.localisation.apply_user_change(-3, self.user, is_proxy=True)
+        self.assertFalse(
+            self.localisation.ownerships.filter(owner=self.user, is_proxy=True).exists()
+        )
+        real = self.localisation.ownerships.get(owner=self.user, is_proxy=False)
+        self.assertEqual(real.count, 2)
+
 
 class DeckListTestCase(TestCase):
     """

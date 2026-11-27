@@ -495,7 +495,7 @@ class CardLocalisation(models.Model):
         return f"{self.language} {self.card_printing}"
 
     def apply_user_change(
-        self, change_count: int, user: get_user_model(), is_proxy: bool
+        self, change_count: int, user: get_user_model(), is_proxy: bool = False
     ) -> bool:
         """
         Applies a change of the number of cards a user owns (can add or subtract cards)
