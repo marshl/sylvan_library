@@ -162,7 +162,7 @@ class CardPrintingSerializer(serializers.ModelSerializer):
             return None
         proxy_count = obj.proxy_count or 0
         owned_count = self.get_owned_count(obj) or 0
-        return proxy_count >= owned_count
+        return owned_count > 0 and proxy_count >= owned_count
 
 
 class CardFaceSerializer(serializers.ModelSerializer):

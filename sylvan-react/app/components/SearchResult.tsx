@@ -156,12 +156,10 @@ export default function SearchResult({
     }
   }
 
-  let onlyProxy = true;
-  for (const printing of card.printings) {
-    if (printing.only_proxy === false) {
-      onlyProxy = false;
-    }
-  }
+  // Only the printings the user owns count, so a card isn't shown as proxy-only just
+  // because it has printings they don't have
+  const ownedPrintings = card.printings.filter((p) => p.owned_count);
+  const onlyProxy = ownedPrintings.length > 0 && ownedPrintings.every((p) => p.only_proxy);
 
   return (
     <div
