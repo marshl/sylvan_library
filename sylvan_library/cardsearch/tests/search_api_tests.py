@@ -312,6 +312,16 @@ class SearchApiTestCase(TestCase):
             self.result_names("own>=1", logged_in=True), ["Lightning Bolt"]
         )
 
+    def test_ownership_pretty_query(self) -> None:
+        for query, expected in (
+            ("have:any", "you own it"),
+            ("have:real", "you own a real copy"),
+            ("have:proxy", "you own a proxy"),
+        ):
+            with self.subTest(query=query):
+                pretty = self.search(query, logged_in=True)["pretty_query_message"]
+                self.assertIn(expected, pretty)
+
     def test_owned_count_in_results(self) -> None:
         card = self.search("bolt", logged_in=True)["results"][0]["card"]
         self.assertEqual(card["owned_count"], 2)

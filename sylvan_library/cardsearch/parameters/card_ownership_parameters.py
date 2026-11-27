@@ -140,6 +140,12 @@ class CardOwnershipCountParam(CardSearchNumericalParameter):
         if self.operator in ("<", "<=", "=") and self.number <= 0:
             return "you don't own any"
 
+        if self.value == "real":
+            return "you own a real copy"
+
+        if self.value == "proxy":
+            return "you own a proxy"
+
         if (self.operator == ">" and self.number == 0) or (
             self.operator == ">=" and self.number == 1
         ):
