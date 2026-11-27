@@ -316,24 +316,18 @@ class CardIsNewPrintParam(CardSearchBinaryParameter):
 
     @classmethod
     def get_is_keywords(cls) -> list[str]:
-        return ["reprint", "new"]
+        # is:reprint is handled by CardIsReprintParam
+        return ["new"]
 
     @classmethod
     def get_parameter_name(cls) -> str:
-        return "is reprint"
+        return "is new print"
 
     def query(self, query_context: QueryContext) -> Q:
-        is_new = self.value == "new"
-        return Q(search_metadata__is_new_print=is_new, _negated=self.negated)
+        return Q(search_metadata__is_new_print=True, _negated=self.negated)
 
     def get_pretty_str(self, query_context: QueryContext) -> str:
-        is_new = self.value == "new"
-        return (
-            "the cards "
-            + ("aren't" if self.negated else "are")
-            + " "
-            + ("not reprints" if is_new else "reprints")
-        )
+        return "the cards " + ("aren't" if self.negated else "are") + " new printings"
 
 
 class CardIsNewArtParam(CardSearchParameter):
