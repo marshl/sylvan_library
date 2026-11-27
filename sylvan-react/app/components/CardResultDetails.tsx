@@ -127,6 +127,25 @@ function saveSelectedTab(tab: TabKey) {
   }
 }
 
+const ADD_AS_PROXY_KEY = 'add_as_proxy';
+
+function loadAddAsProxy(): boolean {
+  try {
+    return localStorage.getItem(ADD_AS_PROXY_KEY) === 'true';
+  } catch {
+    // storage blocked
+    return false;
+  }
+}
+
+function saveAddAsProxy(isProxy: boolean) {
+  try {
+    localStorage.setItem(ADD_AS_PROXY_KEY, String(isProxy));
+  } catch {
+    // storage blocked
+  }
+}
+
 /**
  * Shows loading/error states for a tab, and its content once the data arrives
  */
@@ -311,7 +330,8 @@ function AddCardsTab({
   const state = useApi<Localisation[]>(`/api/cards/printing/${printingId}/languages/`);
   const [count, setCount] = useState('');
   const [localisationId, setLocalisationId] = useState<number | null>(null);
-  const [isProxy, setIsProxy] = useState<boolean>(false);
+  // Shared by every result's Add cards tab, so ticking it once carries over to the next card
+  const [isProxy, setIsProxy] = useState<boolean>(loadAddAsProxy);
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const countInput = useRef<HTMLInputElement>(null);
@@ -382,12 +402,15 @@ function AddCardsTab({
             </select>
           </span>
           <span className="text-input">
-            <label htmlFor={`is-proxy-${localisationId}`}>Proxy</label>
+            <label htmlFor={`is-proxy-${printingId}`}>Proxy</label>
             <input
-              id={`is-proxy-${localisationId}`}
+              id={`is-proxy-${printingId}`}
               type="checkbox"
               checked={isProxy}
-              onChange={(e) => setIsProxy(Boolean(e.target.checked))}
+              onChange={(e) => {
+                setIsProxy(e.target.checked);
+                saveAddAsProxy(e.target.checked);
+              }}
             />
           </span>
           <input type="submit" className="action-button" value="Submit" disabled={submitting} />
