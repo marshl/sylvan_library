@@ -70,6 +70,10 @@
   border-radius: 8px;
 }
 
+.search-result.owned.proxy {
+    border-style: dashed;
+}
+
 .search-result-title {
   transition: 0.8s;
   color: var(--colour-text-soft);
@@ -243,46 +247,6 @@
 .subtitle.type-line {
   display: inline-flex;
   font-weight: 700;
-}
-
-.setIcon {
-  padding: 4px;
-  box-shadow: inset 0 0 0 0 grey;
-  border-radius: 3px;
-  transition: 0.4s;
-}
-
-.setIcon.owned {
-  border: solid var(--colour-border-strong) 1px;
-}
-
-.setIcon.clicked.R,
-.setIcon.R:hover {
-  box-shadow: inset 0 0 0 20px #e3cb8c;
-}
-
-.setIcon.clicked.U,
-.setIcon.U:hover {
-  box-shadow: inset 0 0 0 20px #c2dae7;
-}
-
-.setIcon.clicked.M,
-.setIcon.M:hover {
-  box-shadow: inset 0 0 0 20px rgba(244, 146, 38, 0.78);
-}
-
-.setIcon.C:hover,
-.setIcon.clicked.C {
-  box-shadow: inset 0 0 0 20px #bfbfbf;
-}
-
-.setIcon.S:hover,
-.setIcon.clicked.S {
-  box-shadow: inset 0 0 0 20px #c09ac5;
-}
-
-.setIcon:hover {
-  background-color: #d3d3d3;
 }
 
 .results-count {

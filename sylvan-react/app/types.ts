@@ -40,6 +40,7 @@ export interface CardPrinting {
   keyrune_code: string;
   // null for anonymous users
   owned_count: number | null;
+  only_proxy: boolean | null;
   face_printings: CardFacePrinting[];
 }
 

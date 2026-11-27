@@ -1,0 +1,81 @@
+/* Override the keyrune style as with our dark background, the lighter colour is better */
+.ss-common {
+    color: #ffffff
+}
+
+:root {
+    --rare: #e3cb8c;
+    --uncommon: #c2dae7;
+    --common: #bfbfbf;
+    --special: #c09ac5;
+    --mythic: rgb(244, 146, 38);
+}
+
+.set-icon {
+    padding: 4px;
+    transition: 0.4s;
+    border-radius: 0.35em;
+}
+
+.set-icon.owned {
+    border: solid var(--colour-border-strong) 2px;
+}
+
+.set-icon.owned.proxy {
+    border-style: dashed;
+}
+
+.set-icon.clicked.R,
+.set-icon.R:hover {
+    background: repeating-linear-gradient(
+            135deg,
+            color-mix(in srgb, var(--rare) 50%, transparent),
+            #00000000 10px,
+            color-mix(in srgb, var(--rare) 50%, transparent),
+            #00000000 10px
+    );
+}
+
+.set-icon.clicked.U,
+.set-icon.U:hover {
+    background: repeating-linear-gradient(
+            135deg,
+            color-mix(in srgb, var(--uncommon) 35%, transparent),
+            #00000000 10px,
+            color-mix(in srgb, var(--uncommon) 35%, transparent),
+            #00000000 10px
+    );
+}
+
+.set-icon.clicked.M,
+.set-icon.M:hover {
+    background: repeating-linear-gradient(
+            135deg,
+            color-mix(in srgb, var(--mythic) 50%, transparent),
+            #00000000 10px,
+            color-mix(in srgb, var(--mythic) 50%, transparent),
+            #00000000 10px
+    );
+}
+
+.set-icon.C:hover,
+.set-icon.clicked.C {
+    background: repeating-linear-gradient(
+            135deg,
+            color-mix(in srgb, var(--common) 35%, transparent),
+            #00000000 10px,
+            color-mix(in srgb, var(--common) 35%, transparent),
+            #00000000 10px
+    );
+}
+
+.set-icon.S:hover,
+.set-icon.clicked.S {
+    background: repeating-linear-gradient(
+            135deg,
+            color-mix(in srgb, var(--special) 35%, transparent),
+            #00000000 10px,
+            color-mix(in srgb, var(--special) 35%, transparent),
+            #00000000 10px
+    );
+}

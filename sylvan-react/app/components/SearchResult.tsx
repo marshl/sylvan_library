@@ -10,8 +10,13 @@ const ROTATING_LAYOUTS = ['split', 'aftermath', 'planar'];
 const DOUBLE_FACED_LAYOUTS = ['transform', 'meld', 'modal_dfc'];
 
 function setSymbolClasses(printing: CardPrinting, selected: boolean): string {
-  const classes = ['setIcon', 'ss', 'ss-2x', `ss-${printing.keyrune_code}`];
-  if (printing.owned_count) classes.push('owned');
+  const classes = ['set-icon', 'ss', 'ss-2x', `ss-${printing.keyrune_code}`];
+  if (printing.owned_count) {
+    classes.push('owned');
+    if (printing.only_proxy) {
+      classes.push('proxy');
+    }
+  }
   if (printing.set.code === 'TSB') {
     classes.push('ss-timeshifted');
   } else {
@@ -151,9 +156,16 @@ export default function SearchResult({
     }
   }
 
+  let onlyProxy = true;
+  for (const printing of card.printings) {
+    if (printing.only_proxy === false) {
+      onlyProxy = false;
+    }
+  }
+
   return (
     <div
-      className={`search-result ${card.owned_count ? 'owned' : ''} ${expanded ? 'expanded' : ''}`}
+      className={`search-result ${card.owned_count ? 'owned' : ''} ${expanded ? 'expanded' : ''} ${onlyProxy ? 'proxy' : ''}`}
       onClick={onExpand}
     >
       <div className="card-image-container">

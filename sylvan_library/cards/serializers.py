@@ -131,6 +131,7 @@ class CardPrintingSerializer(serializers.ModelSerializer):
     face_printings = CardFacePrintingSerializer(many=True)
     keyrune_code = SerializerMethodField()
     owned_count = SerializerMethodField()
+    only_proxy = SerializerMethodField()
 
     class Meta:
         model = CardPrinting
@@ -141,6 +142,7 @@ class CardPrintingSerializer(serializers.ModelSerializer):
             "rarity",
             "keyrune_code",
             "owned_count",
+            "only_proxy",
             "face_printings",
         )
 
@@ -154,6 +156,13 @@ class CardPrintingSerializer(serializers.ModelSerializer):
         if not get_context_user(self):
             return None
         return obj.user_owned_count or 0
+
+    def get_only_proxy(self, obj: CardPrinting):
+        if not get_context_user(self):
+            return None
+        proxy_count = obj.proxy_count or 0
+        owned_count = self.get_owned_count(obj) or 0
+        return proxy_count >= owned_count
 
 
 class CardFaceSerializer(serializers.ModelSerializer):
@@ -182,7 +191,14 @@ def card_prefetches(user: AbstractBaseUser | None) -> list:
             user_owned_count=Sum(
                 "localisations__ownerships__count",
                 filter=Q(localisations__ownerships__owner=user),
-            )
+            ),
+            proxy_count=Sum(
+                "localisations__ownerships__count",
+                filter=Q(
+                    localisations__ownerships__owner=user,
+                    localisations__ownerships__is_proxy=True,
+                ),
+            ),
         )
     faces_with_images = CardFaceLocalisation.objects.filter(
         image__file_path__isnull=False

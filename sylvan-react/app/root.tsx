@@ -19,6 +19,7 @@ import './styles/app.css';
 import './styles/style.css';
 import './styles/top-bar.css';
 import './styles/results.css';
+import './styles/set-icons.css';
 import './styles/sets.css';
 import './styles/decks.css';
 import './styles/pager.css';
