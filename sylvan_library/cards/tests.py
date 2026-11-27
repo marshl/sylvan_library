@@ -254,6 +254,46 @@ class CardOwnershipTestCase(TestCase):
         real = self.localisation.ownerships.get(owner=self.user, is_proxy=False)
         self.assertEqual(real.count, 2)
 
+    def change_ownership(
+        self, data: Dict[str, Any], request_format: Optional[str] = None
+    ):
+        client = APIClient()
+        client.force_authenticate(self.user)
+        return client.post("/api/cards/ownership-changes/", data, format=request_format)
+
+    def test_api_adds_proxy(self) -> None:
+        """
+        Tests that the ownership endpoint adds a proxy when asked to
+        """
+        response = self.change_ownership(
+            {"count": 2, "localisation": self.localisation.id, "isProxy": True},
+            request_format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        ownership = self.localisation.ownerships.get(owner=self.user)
+        self.assertTrue(ownership.is_proxy)
+
+    def test_api_form_false_is_real(self) -> None:
+        """
+        Tests that a form-encoded "false" adds a real card rather than a proxy
+        """
+        response = self.change_ownership(
+            {"count": 2, "localisation": self.localisation.id, "isProxy": "false"}
+        )
+        self.assertEqual(response.status_code, 200)
+        ownership = self.localisation.ownerships.get(owner=self.user)
+        self.assertFalse(ownership.is_proxy)
+
+    def test_api_rejects_bad_is_proxy(self) -> None:
+        """
+        Tests that an isProxy that isn't a boolean is refused
+        """
+        response = self.change_ownership(
+            {"count": 2, "localisation": self.localisation.id, "isProxy": "maybe"}
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(self.localisation.ownerships.exists())
+
 
 class DeckListTestCase(TestCase):
     """

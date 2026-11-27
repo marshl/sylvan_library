@@ -5,7 +5,7 @@ API views for the tabs on a card search result
 from django.db import transaction
 from django.db.models import Count, Q, Sum
 from django.shortcuts import get_object_or_404
-from rest_framework import status
+from rest_framework import serializers, status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
@@ -132,10 +132,20 @@ def change_card_ownership(request: Request) -> Response:
     try:
         count = int(request.data.get("count"))
         localisation_id = int(request.data.get("localisation"))
-        is_proxy = bool(request.data.get("isProxy"))
     except (TypeError, ValueError):
         return Response(
             {"detail": "count and localisation must be integers"},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    # BooleanField reads "false" and "0" as False, which bool() wouldn't
+    try:
+        is_proxy = serializers.BooleanField().to_internal_value(
+            request.data.get("isProxy", False)
+        )
+    except serializers.ValidationError:
+        return Response(
+            {"detail": "isProxy must be true or false"},
             status=status.HTTP_400_BAD_REQUEST,
         )
     if count == 0:
